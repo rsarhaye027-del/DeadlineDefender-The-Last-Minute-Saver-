@@ -133,11 +133,3 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 ## 🏆 Hackathon Submission
 
 - **Event:** BlockseBlock Hackathon — June 2026
-- **Problem Statement:** Problem Statement 1 — The Last-Minute Life Saver
-- **Deadline:** June 29, 2026, 2:00 PM
-
----
-
-## 📄 License
-
-MIT License — feel free to build on this!
