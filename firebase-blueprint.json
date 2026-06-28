@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A task with a deadline and risk level",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "deadline": { "type": "string" },
+        "category": { "type": "string" },
+        "timeRequired": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "riskLevel": { "type": "string" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "actionPlan": { "type": "array" },
+        "aiStrategy": { "type": "string" },
+        "preCompiledResources": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "timeBlockedSlot": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "string" },
+            "end": { "type": "string" }
+          },
+          "required": ["start", "end"]
+        }
+      },
+      "required": ["userId", "title", "deadline", "category", "priority", "completed", "timeRequired", "createdAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A daily or weekly consistency habit tracker",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "frequency": { "type": "string" },
+        "streak": { "type": "number" },
+        "completedDates": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "lastCompleted": { "type": "string" }
+      },
+      "required": ["userId", "title", "frequency", "streak", "completedDates", "createdAt"]
+    }
+  },
+  "firestore": {
+    "tasks": {
+      "schema": "Task",
+      "description": "List of emergency tasks and deadlines"
+    },
+    "habits": {
+      "schema": "Habit",
+      "description": "List of recurring consistency habits"
+    }
+  }
+}

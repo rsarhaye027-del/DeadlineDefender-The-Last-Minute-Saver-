@@ -1,0 +1,6 @@
+{
+  "name": "Deadline Defender",
+  "description": "The Last-Minute Life Saver - An AI-powered productivity companion that proactively assists in planning, prioritizing, and defending against looming deadlines.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

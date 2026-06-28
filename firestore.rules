@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for Task
+    function isValidTask(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && (!('description' in data) || data.description == null || (data.description is string && data.description.size() <= 2000))
+        && data.deadline is string && data.deadline.size() <= 100
+        && data.category is string && (data.category == 'assignment' || data.category == 'meeting' || data.category == 'bill' || data.category == 'interview' || data.category == 'commitment' || data.category == 'other')
+        && data.priority is string && (data.priority == 'high' || data.priority == 'medium' || data.priority == 'low')
+        && data.timeRequired is number
+        && data.createdAt is string && data.createdAt.size() <= 100
+        && data.completed is bool
+        && (!('riskLevel' in data) || data.riskLevel == null || (data.riskLevel is string && data.riskLevel.size() <= 50))
+        && (!('actionPlan' in data) || data.actionPlan == null || (data.actionPlan is list && (data.actionPlan.size() == 0 || (data.actionPlan.size() > 0 && data.actionPlan[0] is map))))
+        && (!('aiStrategy' in data) || data.aiStrategy == null || (data.aiStrategy is string && data.aiStrategy.size() <= 5000))
+        && (!('preCompiledResources' in data) || data.preCompiledResources == null || (data.preCompiledResources is string && data.preCompiledResources.size() <= 5000))
+        && (!('timeBlockedSlot' in data) || data.timeBlockedSlot == null || (data.timeBlockedSlot is map && data.timeBlockedSlot.start is string && data.timeBlockedSlot.end is string));
+    }
+
+    // Validation helper for Habit
+    function isValidHabit(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && data.frequency is string && (data.frequency == 'daily' || data.frequency == 'weekly')
+        && data.streak is number
+        && data.completedDates is list
+        && data.createdAt is string && data.createdAt.size() <= 100
+        && (!('lastCompleted' in data) || data.lastCompleted == null || (data.lastCompleted is string && data.lastCompleted.size() <= 100));
+    }
+
+    // Match rules for Tasks
+    match /tasks/{taskId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && isValidId(taskId) && isValidTask(incoming());
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid && isValidTask(incoming());
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Match rules for Habits
+    match /habits/{habitId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && isValidId(habitId) && isValidHabit(incoming());
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid && isValidHabit(incoming());
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}
